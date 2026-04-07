@@ -1,0 +1,24 @@
+name: Deploy
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Get changed files
+      id: changed-files
+      run: |
+        echo "changed_services=$(git diff --name-only HEAD~1 | grep '^services/' | cut -d'/' -f2 | sort | uniq | tr '\n' ' ')" >> $GITHUB_OUTPUT
+
+    - name: Deploy
+      run: |
+        for service in ${{ steps.changed-files.outputs.changed_services }}; do
+          echo "Deploying $service"
+          # Add deployment logic, e.g., push to registry, update k8s
+        done

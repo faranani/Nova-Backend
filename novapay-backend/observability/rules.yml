@@ -1,0 +1,72 @@
+# observability/rules.yml
+groups:
+  - name: critical_alerts
+    interval: 10s
+    rules:
+      - alert: LedgerInvariantViolation
+        expr: ledger_invariant_violations_total > 0
+        for: 0s
+        labels:
+          severity: critical
+          team: backend
+        annotations:
+          summary: "CRITICAL: Ledger invariant violated"
+          description: |
+            Money has been created or destroyed in the ledger system.
+            This indicates a critical data integrity issue.
+            Immediate investigation required.
+            Current violations: {{ $value }}
+
+      - alert: HighTransactionFailureRate
+        expr: (rate(transactions_total{status="failed"}[5m]) / rate(transactions_total[5m])) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High transaction failure rate detected"
+          description: "Failure rate is {{ $value | humanizePercentage }} over last 5 minutes"
+
+      - alert: FXProviderDown
+        expr: rate(fx_provider_errors_total[5m]) > 0.1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "FX provider experiencing errors"
+          description: "Error rate: {{ $value }} errors per second"
+
+      - alert: APILatencyHigh
+        expr: histogram_quantile(0.99, rate(api_request_duration_seconds_bucket[5m])) > 2
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "API P99 latency exceeds 2 seconds"
+          description: "P99 latency: {{ $value | humanizeDuration }}"
+
+      - alert: PayrollJobFailures
+        expr: rate(payroll_jobs_processed_total{status="failed"}[5m]) > 0.01
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Payroll job failures detected"
+          description: "Failure rate: {{ $value }} jobs/sec"
+
+      - alert: DatabaseConnectionPoolExhausted
+        expr: pg_stat_activity_count > 18
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Database connection pool near limit"
+          description: "Active connections: {{ $value }} / 20"
+
+      - alert: IdempotencyMismatchDetected
+        expr: rate(idempotency_mismatches_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Idempotency payload mismatches detected"
+          description: "{{ $value }} mismatches per second (possible client bug)"

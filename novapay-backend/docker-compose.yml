@@ -1,0 +1,128 @@
+version: '3.8'
+
+services:
+  api-gateway:
+    build:
+      context: .
+      dockerfile: ./services/api-gateway/Dockerfile
+    ports:
+      - "3000:3000"
+    depends_on:
+      - account-service
+      - transaction-service
+      - ledger-service
+      - fx-service
+      - payroll-service
+      - admin-service
+
+  account-service:
+    build:
+      context: .
+      dockerfile: ./services/account-service/Dockerfile
+    environment:
+      - DB_HOST=account-db
+      - DB_NAME=account_db
+      - MASTER_ENCRYPTION_KEY=c3VwZXJzZWNyZXRtYXN0ZXJrZXl0aGF0aXMyNWNoYXJz
+    depends_on:
+      - account-db
+
+  transaction-service:
+    build:
+      context: .
+      dockerfile: ./services/transaction-service/Dockerfile
+    environment:
+      - DB_HOST=transaction-db
+      - DB_NAME=transaction_db
+    depends_on:
+      - transaction-db
+
+  ledger-service:
+    build:
+      context: .
+      dockerfile: ./services/ledger-service/Dockerfile
+    environment:
+      - DB_HOST=ledger-db
+      - DB_NAME=ledger_db
+    depends_on:
+      - ledger-db
+
+  fx-service:
+    build:
+      context: .
+      dockerfile: ./services/fx-service/Dockerfile
+    environment:
+      - DB_HOST=fx-db
+      - DB_NAME=fx_db
+    depends_on:
+      - fx-db
+
+  payroll-service:
+    build:
+      context: .
+      dockerfile: ./services/payroll-service/Dockerfile
+    environment:
+      - DB_HOST=payroll-db
+      - DB_NAME=payroll_db
+    depends_on:
+      - payroll-db
+      - redis
+
+  admin-service:
+    build:
+      context: .
+      dockerfile: ./services/admin-service/Dockerfile
+
+  account-db:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=account_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    volumes:
+      - account_data:/var/lib/postgresql/data
+
+  transaction-db:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=transaction_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    volumes:
+      - transaction_data:/var/lib/postgresql/data
+
+  ledger-db:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=ledger_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    volumes:
+      - ledger_data:/var/lib/postgresql/data
+
+  fx-db:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=fx_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    volumes:
+      - fx_data:/var/lib/postgresql/data
+
+  payroll-db:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=payroll_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    volumes:
+      - payroll_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+
+volumes:
+  account_data:
+  transaction_data:
+  ledger_data:
+  fx_data:
+  payroll_data:

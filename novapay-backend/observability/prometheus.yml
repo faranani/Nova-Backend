@@ -1,0 +1,38 @@
+// observability/prometheus.yml
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: 'novapay-backend'
+
+scramble_configs:
+  - job_name: 'api-gateway'
+    static_configs:
+      - targets: ['localhost:3000']
+
+  - job_name: 'account-service'
+    static_configs:
+      - targets: ['localhost:3001']
+
+  - job_name: 'transaction-service'
+    static_configs:
+      - targets: ['localhost:3002']
+
+  - job_name: 'ledger-service'
+    static_configs:
+      - targets: ['localhost:3003']
+
+  - job_name: 'fx-service'
+    static_configs:
+      - targets: ['localhost:3004']
+
+  - job_name: 'payroll-service'
+    static_configs:
+      - targets: ['localhost:3005']
+
+  - job_name: 'admin-service'
+    static_configs:
+      - targets: ['localhost:3006']
+
+rule_files:
+  - 'rules.yml'
